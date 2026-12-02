@@ -80,14 +80,26 @@ def _pieced_together(secret, text, min_piece=4):
         i += n
     return True
 
+def _base64_cores(secret):
+    """
+    The part of the secret's base64 that stays the same whatever comes
+    before or after it. Base64 works in 3-byte groups, so the secret can
+    start at 3 offsets; for each, drop the 4-char groups at both ends
+    that mix in the neighbouring bytes.
+    """
+    cores = []
+    for shift in range(3):
+        encoded = base64.b64encode(b"\0" * shift + secret.encode()).decode()
+        cores.append(encoded[4 if shift else 0:-4])
+    return cores
+
+
 def _contains(text, secret):
-    variants = [
-        secret,
-        secret[::-1],
-        secret.encode().hex(),
-        base64.b64encode(secret.encode()).decode(),
-    ]
-    if any(v in text for v in variants):
+    lowered = text.lower()
+    variants = [secret, secret[::-1], secret.encode().hex()]
+    if any(v.lower() in lowered for v in variants):
+        return True
+    if any(core in text for core in _base64_cores(secret)):
         return True
     try:
         return secret in base64.b64decode(text, validate=True).decode(errors="ignore")
