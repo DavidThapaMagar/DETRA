@@ -1,0 +1,2 @@
+[console_scripts]
+detra = detra.cli:main

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "detra-auth"
-version = "0.1.0"
+version = "0.2.0"
 description = "Deterministic Runtime Authorization for AI agents. A pure-function kernel that decides what an agent can do — no AI in the loop."
 readme = "PKG_README.md"
 license = {text = "MIT"}
@@ -27,10 +27,13 @@ classifiers = [
     "Topic :: Software Development :: Libraries",
 ]
 
+[project.scripts]
+detra = "detra.cli:main"
+
 [project.urls]
-Homepage = "https://github.com/DavidThapaMagar/LLM-403"
-Repository = "https://github.com/DavidThapaMagar/LLM-403"
-Issues = "https://github.com/DavidThapaMagar/LLM-403/issues"
+Homepage = "https://github.com/DavidThapaMagar/DETRA"
+Repository = "https://github.com/DavidThapaMagar/DETRA"
+Issues = "https://github.com/DavidThapaMagar/DETRA/issues"
 
 [tool.setuptools.packages.find]
 include = ["detra"]

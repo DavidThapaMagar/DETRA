@@ -1,12 +1,12 @@
 Metadata-Version: 2.4
 Name: detra-auth
-Version: 0.1.0
+Version: 0.2.0
 Summary: Deterministic Runtime Authorization for AI agents. A pure-function kernel that decides what an agent can do — no AI in the loop.
 Author-email: David Thapa <david.thapa.2005@gmail.com>
 License: MIT
-Project-URL: Homepage, https://github.com/DavidThapaMagar/LLM-403
-Project-URL: Repository, https://github.com/DavidThapaMagar/LLM-403
-Project-URL: Issues, https://github.com/DavidThapaMagar/LLM-403/issues
+Project-URL: Homepage, https://github.com/DavidThapaMagar/DETRA
+Project-URL: Repository, https://github.com/DavidThapaMagar/DETRA
+Project-URL: Issues, https://github.com/DavidThapaMagar/DETRA/issues
 Keywords: ai,security,authorization,agents,llm,prompt-injection
 Classifier: Development Status :: 3 - Alpha
 Classifier: Intended Audience :: Developers

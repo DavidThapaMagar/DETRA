@@ -1,6 +1,6 @@
 """DETRA: Deterministic Runtime Authorization."""
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 from .kernel import (
     HIGH, LOW, MEDIUM,
@@ -10,6 +10,9 @@ from .kernel import (
 from .paths import resolve_path, safe_authorize
 from .budget import BudgetEnforcer
 from .enforcer import ToolEnforcer, ExecutionResult
+from .shield import shield, unshield, shielded, is_shielded, clear_shield
+from .scanner import scan
+from . import contracts
 
 __all__ = [
     "__version__",
@@ -19,4 +22,7 @@ __all__ = [
     "resolve_path", "safe_authorize",
     "BudgetEnforcer",
     "ToolEnforcer", "ExecutionResult",
+    "shield", "unshield", "shielded", "is_shielded", "clear_shield",
+    "scan",
+    "contracts",
 ]
