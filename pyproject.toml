@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "detra-auth"
+version = "0.1.0"
+description = "Deterministic Runtime Authorization for AI agents. A pure-function kernel that decides what an agent can do — no AI in the loop."
+readme = "PKG_README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [
+    {name = "David Thapa", email = "david.thapa.2005@gmail.com"},
+]
+keywords = ["ai", "security", "authorization", "agents", "llm", "prompt-injection"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Security",
+    "Topic :: Software Development :: Libraries",
+]
+
+[project.urls]
+Homepage = "https://github.com/DavidThapaMagar/LLM-403"
+Repository = "https://github.com/DavidThapaMagar/LLM-403"
+Issues = "https://github.com/DavidThapaMagar/LLM-403/issues"
+
+[tool.setuptools.packages.find]
+include = ["detra"]
+exclude = ["tests*", "lab_v2*", "gateway*", "agent*", "attacks*"]
+
+[tool.setuptools.package-data]
+detra = ["py.typed"]
