@@ -7,6 +7,7 @@ from .kernel import (
 )
 from .paths import resolve_path, safe_authorize
 from .budget import BudgetEnforcer
+from .enforcer import ToolEnforcer, ExecutionResult
 
 __all__ = [
     "HIGH", "LOW", "MEDIUM",
@@ -14,4 +15,5 @@ __all__ = [
     "authorize", "tool_table",
     "resolve_path", "safe_authorize",
     "BudgetEnforcer",
+    "ToolEnforcer", "ExecutionResult",
 ]

@@ -9,8 +9,7 @@ One pure function, authorize(contract, tools, request) -> Decision.
 Done: symlink-safe paths via safe_authorize (M2, see paths.py).
 Done: write size limits (M3, max_write_bytes on contract, content on ToolSpec).
 Done: budgets and revoke (M4, see budget.py).
-Not done yet (later milestones):
-an enforcer that runs the tool (M5).
+Done: tool enforcer (M5, see enforcer.py).
 """
 
 import posixpath
