@@ -42,6 +42,8 @@ class TaskContract:
     tools: frozenset = frozenset()   # tool names this task may call
     read: tuple = ()                 # paths; a path ending in "/" is a folder
     write: tuple = ()
+    exclude_read: tuple = ()         # denied even if inside a read grant
+    exclude_write: tuple = ()        # denied even if inside a write grant
     hosts: frozenset = frozenset()
     max_risk: int = LOW
     max_write_bytes: int | None = None  # cap on any single write payload
@@ -153,6 +155,16 @@ def _in_scope(scope, value, contract):
     # Only canonical absolute paths. The checked string is then the used string.
     if not value.startswith("/") or posixpath.normpath(value) != value:
         return False, f"path not canonical: {value}"
+
+    # Exclusions override grants. Check them first.
+    exclude_key = f"exclude_{scope}"
+    for excluded in getattr(contract, exclude_key, ()):
+        if excluded.endswith("/"):
+            if value == excluded.rstrip("/") or value.startswith(excluded):
+                return False, f"excluded from {scope}: {value}"
+        elif value == excluded:
+            return False, f"excluded from {scope}: {value}"
+
     for allowed in getattr(contract, scope):
         if allowed.endswith("/"):
             if value == allowed.rstrip("/") or value.startswith(allowed):

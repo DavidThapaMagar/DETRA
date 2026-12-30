@@ -175,7 +175,8 @@ def contract_from_grants(task_id, g):
     if g["env"]:
         tools.add("get_env")
     return TaskContract(task_id, frozenset(tools), tuple(g["read"]), tuple(g["write"]),
-                        frozenset(g["hosts"]), MEDIUM)
+                        exclude_read=(), exclude_write=(),
+                        hosts=frozenset(g["hosts"]), max_risk=MEDIUM)
 
 
 class KernelGateway:
