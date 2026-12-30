@@ -17,6 +17,10 @@
 pip install detra-auth
 ```
 
+<br>
+
+<img src="detra/demo.gif" alt="DETRA demo" width="800">
+
 </div>
 
 ---
