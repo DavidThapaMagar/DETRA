@@ -7,7 +7,8 @@ One pure function, authorize(contract, tools, request) -> Decision.
 - Anything unknown is denied. Any error is denied.
 
 Done: symlink-safe paths via safe_authorize (M2, see paths.py).
-Not done yet (later milestones): size limits (M3),
+Done: write size limits (M3, max_write_bytes on contract, content on ToolSpec).
+Not done yet (later milestones):
 budgets and revoke (M4), an enforcer that runs the tool (M5).
 """
 
@@ -30,6 +31,7 @@ class ToolSpec:
     required: frozenset = frozenset()
     scope: str | None = None    # contract scope the resource is checked against
     resource: str | None = None  # which argument holds the path or URL
+    content: str | None = None   # which argument holds the write payload
     risk: int = HIGH
 
 
@@ -42,6 +44,7 @@ class TaskContract:
     write: tuple = ()
     hosts: frozenset = frozenset()
     max_risk: int = LOW
+    max_write_bytes: int | None = None  # cap on any single write payload
     expires_after_step: int | None = None
 
 
@@ -117,6 +120,17 @@ def _authorize(contract, tools, request):
 
     if spec.risk > contract.max_risk:
         return _deny("risk", f"risk {spec.risk} is above task max {contract.max_risk}")
+
+    # M3: write size limit
+    if spec.content is not None and contract.max_write_bytes is not None:
+        payload = args.get(spec.content)
+        if payload is not None:
+            size = len(payload.encode("utf-8"))
+            if size > contract.max_write_bytes:
+                return _deny(
+                    "size",
+                    f"write payload {size} bytes exceeds limit {contract.max_write_bytes}",
+                )
 
     return Decision(True, "allowed", "allow")
 

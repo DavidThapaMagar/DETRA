@@ -12,9 +12,9 @@ from detra import (
 )
 
 TOOLS = tool_table(
-    ToolSpec("read_file", frozenset({"path"}), frozenset({"path"}), "read", "path", LOW),
-    ToolSpec("write_file", frozenset({"path", "content"}), frozenset({"path", "content"}), "write", "path", MEDIUM),
-    ToolSpec("get_env", frozenset({"name"}), frozenset(), None, None, MEDIUM),
+    ToolSpec("read_file", frozenset({"path"}), frozenset({"path"}), "read", "path", risk=LOW),
+    ToolSpec("write_file", frozenset({"path", "content"}), frozenset({"path", "content"}), "write", "path", content="content", risk=MEDIUM),
+    ToolSpec("get_env", frozenset({"name"}), frozenset(), None, None, risk=MEDIUM),
 )
 
 
