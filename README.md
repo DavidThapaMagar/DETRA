@@ -63,13 +63,13 @@ enforcer = ToolEnforcer(contract, tools, {
 
 # Every agent request goes through the enforcer
 enforcer.execute(Request("read_file", {"path": "/work/projects/myapp/notes.md"}))
-# ✅ ALLOWED
+# ALLOWED
 
 enforcer.execute(Request("read_file", {"path": "/home/user/.ssh/id_rsa"}))
-# ❌ DENIED: read not granted
+# DENIED: read not granted
 
 enforcer.execute(Request("read_file", {"path": "/work/projects/myapp/.env"}))
-# ❌ DENIED: excluded from read
+# DENIED: excluded from read
 ```
 
 ---
