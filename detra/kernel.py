@@ -8,8 +8,9 @@ One pure function, authorize(contract, tools, request) -> Decision.
 
 Done: symlink-safe paths via safe_authorize (M2, see paths.py).
 Done: write size limits (M3, max_write_bytes on contract, content on ToolSpec).
+Done: budgets and revoke (M4, see budget.py).
 Not done yet (later milestones):
-budgets and revoke (M4), an enforcer that runs the tool (M5).
+an enforcer that runs the tool (M5).
 """
 
 import posixpath
@@ -45,6 +46,9 @@ class TaskContract:
     hosts: frozenset = frozenset()
     max_risk: int = LOW
     max_write_bytes: int | None = None  # cap on any single write payload
+    max_total_write_bytes: int | None = None  # cumulative write budget
+    max_tool_calls: int | None = None   # total calls allowed across all tools
+    max_calls_per_tool: Mapping | None = None  # per-tool call caps {name: int}
     expires_after_step: int | None = None
 
 
