@@ -10,7 +10,7 @@
 
 [![PyPI](https://img.shields.io/pypi/v/detra-auth?color=blue&label=PyPI)](https://pypi.org/project/detra-auth/)
 [![Python](https://img.shields.io/pypi/pyversions/detra-auth?label=Python)](https://pypi.org/project/detra-auth/)
-[![Tests](https://img.shields.io/badge/tests-116%20passing-brightgreen)]()
+[![Tests](https://img.shields.io/badge/tests-146%20passing-brightgreen)]()
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 ```
@@ -22,6 +22,26 @@ pip install detra-auth
 <img src="detra/demo.gif" alt="DETRA demo" width="800">
 
 </div>
+
+---
+
+## Quick Start
+
+```bash
+pip install detra-auth
+
+# Scan your project for sensitive files
+detra scan ~/my-project
+
+# Shield the ones that matter
+detra shield .env ~/.ssh/id_rsa secrets/
+
+# Simulate an attack to prove it works
+detra test ~/my-project
+
+# See what's protected
+detra shielded
+```
 
 ---
 
@@ -93,6 +113,11 @@ enforcer.execute(Request("read_file", {"path": "/work/projects/myapp/.env"}))
 | **Risk Levels** | Tools carry LOW/MEDIUM/HIGH risk. Contract sets the ceiling. HIGH tool + LOW contract = denied. |
 | **Grant Expiry** | `expires_after_step=5` — after 5 calls, the contract is dead. |
 | **Audit Trail** | Every call logged. `enforcer.audit_log` = full history. `enforcer.stats` = live usage. |
+| **Shield** | Persistent file protection. `detra shield .env` — always blocked, regardless of contract. |
+| **Scanner** | Auto-detect sensitive files. `detra scan .` finds `.env`, `.pem`, `.ssh/`, credentials. |
+| **Contract Templates** | Pre-built contracts: `contracts.read_only()`, `contracts.sandbox()`, `contracts.web_only()`. |
+| **CLI** | Terminal commands: `detra shield`, `detra scan`, `detra test`, `detra shielded`. |
+| **Attack Simulation** | `detra test .` — simulates an AI agent attacking your shielded files. |
 
 ---
 
@@ -157,7 +182,11 @@ detra/
 ├── kernel.py      pure authorization function — zero I/O
 ├── paths.py       symlink resolution (I/O layer)
 ├── budget.py      cumulative tracking + revocation
-└── enforcer.py    ties it all together, executes tools
+├── enforcer.py    ties it all together, executes tools
+├── shield.py      persistent file protection registry
+├── scanner.py     auto-detect sensitive files
+├── contracts.py   pre-built contract templates
+└── cli.py         terminal commands
 ```
 
 The kernel is pure. Wrappers handle I/O. The agent never touches tools directly. The enforcer is the only gate.
@@ -166,7 +195,7 @@ The kernel is pure. Wrappers handle I/O. The agent never touches tools directly.
 
 ## Tests
 
-**116 tests** covering every branch, every attack vector, every edge case.
+**146 tests** covering every branch, every attack vector, every edge case.
 
 ```
 test_detra_kernel.py .............. 48 tests    pure kernel, all branches
@@ -175,6 +204,7 @@ test_detra_m3_size_limits.py ..... 14 tests    write size enforcement
 test_detra_m4_budgets.py ......... 12 tests    budgets and revocation
 test_detra_m5_enforcer.py ........ 19 tests    full pipeline end-to-end
 test_detra_exclusions.py .........  9 tests    path exclusions
+test_detra_v020.py ............... 30 tests    shield, scanner, contracts, CLI
 ```
 
 ```bash
