@@ -6,7 +6,8 @@ One pure function, authorize(contract, tools, request) -> Decision.
 - Same inputs give the same decision.
 - Anything unknown is denied. Any error is denied.
 
-Not done yet (later milestones): symlink-safe paths (M2), size limits (M3),
+Done: symlink-safe paths via safe_authorize (M2, see paths.py).
+Not done yet (later milestones): size limits (M3),
 budgets and revoke (M4), an enforcer that runs the tool (M5).
 """
 
