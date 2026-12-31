@@ -260,8 +260,16 @@ def main():
 """)
         return 0
 
-    cmd = args[0]
-    rest = args[1:]
+    from .shield import ShieldError
+    try:
+        return _run(args[0], args[1:])
+    except ShieldError as e:
+        print(f"{R}{e}{X}")
+        print("Fix or delete that file, then shield your paths again.")
+        return 1
+
+
+def _run(cmd, rest):
 
     if cmd == "shield":
         return cmd_shield(rest)

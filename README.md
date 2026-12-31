@@ -10,7 +10,7 @@
 
 [![PyPI](https://img.shields.io/pypi/v/detra-auth?color=blue&label=PyPI)](https://pypi.org/project/detra-auth/)
 [![Python](https://img.shields.io/pypi/pyversions/detra-auth?label=Python)](https://pypi.org/project/detra-auth/)
-[![Tests](https://img.shields.io/badge/tests-220%20passing-brightgreen)]()
+[![Tests](https://img.shields.io/badge/tests-224%20passing-brightgreen)]()
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 ```
@@ -238,3 +238,7 @@ The answer that emerged: authorization decisions belong in a separate, determini
 
 - **Protection report:** `detra report` (optionally `--since YYYY-MM-DD` or `-o file.pdf`) writes a timestamped PDF of everything `ToolEnforcer` blocked. Events are stored in `~/.detra/events.jsonl`; set `DETRA_LOG=off` to disable.
 - **Security fix:** `ToolEnforcer` now enforces the shield for hand-built contracts too. In 0.2.1 and earlier only contracts built with `detra.contracts` applied it. Upgrade if you use the shield.
+
+## 0.2.3
+
+- **Security fix:** a damaged shield file is now an error and `ToolEnforcer` refuses file access. Before, it was read as an empty list, silently removing all protection.

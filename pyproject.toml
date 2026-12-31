@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "detra-auth"
-version = "0.2.2"
+version = "0.2.3"
 description = "Deterministic Runtime Authorization for AI agents. A pure-function kernel that decides what an agent can do — no AI in the loop."
 readme = "PKG_README.md"
 license = {text = "MIT"}

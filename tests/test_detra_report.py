@@ -62,3 +62,14 @@ def test_report_is_a_paginated_pdf(box, tmp_path):
 
 def test_empty_report(box, tmp_path):
     assert write_report(tmp_path / "e.pdf") == 0
+
+
+@pytest.mark.parametrize("damage", ["{not json", '{"a": 1}', "[1, 2]", ""])
+def test_damaged_shield_list_fails_closed(box, damage):
+    root, enforcer = box
+    shield_module.SHIELD_FILE.write_text(damage)
+    result = enforcer.execute(Request("read_file", {"path": root + "/ok.txt"}))
+    assert result.decision.rule == "shield"
+    with pytest.raises(shield_module.ShieldError):
+        shield_module.shield(root + "/x")
+    assert shield_module.SHIELD_FILE.read_text() == damage

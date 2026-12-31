@@ -128,3 +128,7 @@ GitHub: [DavidThapaMagar](https://github.com/DavidThapaMagar)
 
 - **Protection report:** `detra report` (optionally `--since YYYY-MM-DD` or `-o file.pdf`) writes a timestamped PDF of everything `ToolEnforcer` blocked. Events are stored in `~/.detra/events.jsonl`; set `DETRA_LOG=off` to disable.
 - **Security fix:** `ToolEnforcer` now enforces the shield for hand-built contracts too. In 0.2.1 and earlier only contracts built with `detra.contracts` applied it. Upgrade if you use the shield.
+
+## 0.2.3
+
+- **Security fix:** a damaged shield file is now an error and `ToolEnforcer` refuses file access. Before, it was read as an empty list, silently removing all protection.

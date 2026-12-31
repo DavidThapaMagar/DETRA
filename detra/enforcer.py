@@ -22,7 +22,7 @@ from .kernel import (
 from .paths import resolve_path
 from .budget import BudgetEnforcer
 from .events import record_block
-from .shield import SHIELD_DIR, is_shielded
+from .shield import SHIELD_DIR, ShieldError, is_shielded
 
 
 @dataclass(frozen=True)
@@ -150,8 +150,11 @@ class ToolEnforcer:
         if spec is None or spec.scope not in ("read", "write"):
             return None
         path = request.args.get(spec.resource)
-        if is_shielded(path):
-            return _deny("shield", f"shielded: {path}")
+        try:
+            if is_shielded(path):
+                return _deny("shield", f"shielded: {path}")
+        except ShieldError as e:
+            return _deny("shield", f"shield list unreadable, refusing all file access: {e}")
         own = os.path.realpath(SHIELD_DIR)
         if spec.scope == "write" and (path == own or path.startswith(own + os.sep)):
             return _deny("shield", f"DETRA's own files cannot be written: {path}")

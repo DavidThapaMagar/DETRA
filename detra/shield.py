@@ -14,16 +14,22 @@ SHIELD_DIR = Path.home() / ".detra"
 SHIELD_FILE = SHIELD_DIR / "shield.json"
 
 
+class ShieldError(Exception):
+    """The shield list exists but cannot be trusted."""
+
+
 def _load_shield():
-    """Load the shield list from disk."""
+    """Load the shield list from disk. A damaged list is an error, never empty."""
     if not SHIELD_FILE.exists():
         return []
     try:
         with open(SHIELD_FILE, "r") as f:
             data = json.load(f)
-        return data if isinstance(data, list) else []
-    except (json.JSONDecodeError, OSError):
-        return []
+    except (ValueError, OSError) as e:
+        raise ShieldError(f"cannot read {SHIELD_FILE}: {e}") from e
+    if not isinstance(data, list) or not all(isinstance(p, str) for p in data):
+        raise ShieldError(f"{SHIELD_FILE} is not a list of paths")
+    return data
 
 
 def _save_shield(entries):
