@@ -10,7 +10,7 @@
 
 [![PyPI](https://img.shields.io/pypi/v/detra-auth?color=blue&label=PyPI)](https://pypi.org/project/detra-auth/)
 [![Python](https://img.shields.io/pypi/pyversions/detra-auth?label=Python)](https://pypi.org/project/detra-auth/)
-[![Tests](https://img.shields.io/badge/tests-224%20passing-brightgreen)]()
+[![Tests](https://img.shields.io/badge/tests-253%20passing-brightgreen)]()
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 ```
@@ -242,3 +242,31 @@ The answer that emerged: authorization decisions belong in a separate, determini
 ## 0.2.3
 
 - **Security fix:** a damaged shield file is now an error and `ToolEnforcer` refuses file access. Before, it was read as an empty list, silently removing all protection.
+
+## 0.3.0: recipient rules
+
+Control who an agent can send things to. Mark the arguments that name recipients, then list who is approved, exactly or by domain.
+
+```python
+from detra import LOW, Request, TaskContract, ToolEnforcer, ToolSpec, tool_table
+
+tools = tool_table(ToolSpec(
+    "send_email", frozenset({"to", "cc", "body"}), frozenset({"to"}),
+    risk=LOW, destinations=frozenset({"to", "cc"})))
+
+contract = TaskContract(
+    "mail", tools=frozenset({"send_email"}),
+    recipients=frozenset({"prof@isu.edu", "@ycdm.com"}))
+
+def ask_me(request, unknown):
+    return input(f"Send to {unknown}? [y/N] ") == "y"
+
+enforcer = ToolEnforcer(contract, tools,
+                        {"send_email": lambda **kw: print("sent", kw)},
+                        approve=ask_me)
+enforcer.execute(Request("send_email", {"to": "stranger@example.com"}))
+```
+
+- Unlisted recipients are blocked, or put to `approve`. Only `True` allows it, for that one request.
+- `approve` must ask a person, never the agent.
+- Only arguments named in `destinations` are checked, so list every one (including `bcc`).

@@ -55,7 +55,7 @@ class BudgetEnforcer:
     def is_revoked(self, tool_name):
         return tool_name in self._revoked_tools
 
-    def check(self, request):
+    def check(self, request, contract=None):
         """
         Check a request against the kernel AND budget/revocation state.
 
@@ -77,7 +77,7 @@ class BudgetEnforcer:
                 return _deny("revoked", f"path revoked: {target_path}")
 
         # Budget checks (before kernel, avoid wasting a kernel call)
-        contract = self.contract
+        contract = contract or self.contract
 
         # Total call budget
         if contract.max_tool_calls is not None:

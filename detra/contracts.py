@@ -97,7 +97,7 @@ def custom(task_id, tools, read=(), write=(), hosts=(),
            exclude_read=(), exclude_write=(),
            max_risk=LOW, max_write_bytes=None,
            max_tool_calls=None, max_calls_per_tool=None,
-           auto_shield=True):
+           auto_shield=True, recipients=()):
     """Build a custom contract with optional auto-shielding.
 
     When auto_shield=True (default), all shielded paths are
@@ -128,6 +128,7 @@ def custom(task_id, tools, read=(), write=(), hosts=(),
         exclude_read=ex_read,
         exclude_write=ex_write,
         hosts=frozenset(hosts),
+        recipients=frozenset(recipients),
         max_risk=max_risk,
         max_write_bytes=max_write_bytes,
         max_tool_calls=max_tool_calls,

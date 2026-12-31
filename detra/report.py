@@ -21,8 +21,10 @@ RULES = {
     "budget": "Task used up its limit",
     "revoked": "Access had been withdrawn",
     "expiry": "Permission had expired",
+    "recipient": "Recipient was not approved",
 }
-ACTIONS = {"read": "Tried to read", "write": "Tried to write", "hosts": "Tried to contact"}
+ACTIONS = {"read": "Tried to read", "write": "Tried to write", "hosts": "Tried to contact",
+           "send": "Tried to send to"}
 
 WIDTH = 82          # characters per line in 10pt Courier
 LINES_PER_PAGE = 52

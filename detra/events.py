@@ -12,6 +12,8 @@ from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from .kernel import destination_values
+
 DEFAULT_LOG = Path.home() / ".detra" / "events.jsonl"
 
 
@@ -44,11 +46,15 @@ def record_block(request, decision, spec=None, task_id=""):
         target = None
         if spec is not None and spec.resource is not None:
             target = request.args.get(spec.resource)
+        action = getattr(spec, "scope", None)
+        if decision.rule == "recipient":
+            action = "send"
+            target = ", ".join(destination_values(spec, request))
         event = {
             "time": datetime.now().astimezone().isoformat(timespec="seconds"),
             "task": str(task_id),
             "tool": str(getattr(request, "tool", "?"))[:100],
-            "action": getattr(spec, "scope", None),
+            "action": action,
             "target": None if target is None else _safe_target(target),
             "rule": decision.rule,
             "reason": "request refused" if "://" in decision.reason else decision.reason[:500],

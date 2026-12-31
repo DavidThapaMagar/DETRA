@@ -1,6 +1,6 @@
 """DETRA: Deterministic Runtime Authorization."""
 
-__version__ = "0.2.3"
+__version__ = "0.3.0"
 
 from .kernel import (
     HIGH, LOW, MEDIUM,

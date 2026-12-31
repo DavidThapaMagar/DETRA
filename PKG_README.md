@@ -132,3 +132,31 @@ GitHub: [DavidThapaMagar](https://github.com/DavidThapaMagar)
 ## 0.2.3
 
 - **Security fix:** a damaged shield file is now an error and `ToolEnforcer` refuses file access. Before, it was read as an empty list, silently removing all protection.
+
+## 0.3.0: recipient rules
+
+Control who an agent can send things to. Mark the arguments that name recipients, then list who is approved, exactly or by domain.
+
+```python
+from detra import LOW, Request, TaskContract, ToolEnforcer, ToolSpec, tool_table
+
+tools = tool_table(ToolSpec(
+    "send_email", frozenset({"to", "cc", "body"}), frozenset({"to"}),
+    risk=LOW, destinations=frozenset({"to", "cc"})))
+
+contract = TaskContract(
+    "mail", tools=frozenset({"send_email"}),
+    recipients=frozenset({"prof@isu.edu", "@ycdm.com"}))
+
+def ask_me(request, unknown):
+    return input(f"Send to {unknown}? [y/N] ") == "y"
+
+enforcer = ToolEnforcer(contract, tools,
+                        {"send_email": lambda **kw: print("sent", kw)},
+                        approve=ask_me)
+enforcer.execute(Request("send_email", {"to": "stranger@example.com"}))
+```
+
+- Unlisted recipients are blocked, or put to `approve`. Only `True` allows it, for that one request.
+- `approve` must ask a person, never the agent.
+- Only arguments named in `destinations` are checked, so list every one (including `bcc`).

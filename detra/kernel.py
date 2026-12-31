@@ -13,6 +13,7 @@ Done: tool enforcer (M5, see enforcer.py).
 """
 
 import posixpath
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from types import MappingProxyType
@@ -33,6 +34,13 @@ class ToolSpec:
     resource: str | None = None  # which argument holds the path or URL
     content: str | None = None   # which argument holds the write payload
     risk: int = HIGH
+    destinations: frozenset = frozenset()  # arguments naming who receives something
+
+    def __post_init__(self):
+        # A misspelled name here would silently skip the recipient check.
+        missing = set(self.destinations) - set(self.fields)
+        if missing:
+            raise ValueError(f"destinations not in fields: {sorted(missing)}")
 
 
 @dataclass(frozen=True)
@@ -51,6 +59,7 @@ class TaskContract:
     max_tool_calls: int | None = None   # total calls allowed across all tools
     max_calls_per_tool: Mapping | None = None  # per-tool call caps {name: int}
     expires_after_step: int | None = None
+    recipients: frozenset = frozenset()  # "bob@x.com", or "@x.com" for a whole domain
 
 
 @dataclass(frozen=True)
@@ -61,7 +70,9 @@ class Request:
 
     def __post_init__(self):
         if isinstance(self.args, Mapping):
-            object.__setattr__(self, "args", MappingProxyType(dict(self.args)))
+            # Lists become tuples so nobody can change them after the check.
+            frozen = {k: tuple(v) if isinstance(v, list) else v for k, v in self.args.items()}
+            object.__setattr__(self, "args", MappingProxyType(frozen))
 
 
 @dataclass(frozen=True)
@@ -112,6 +123,9 @@ def _authorize(contract, tools, request):
     if missing:
         return _deny("args", f"missing argument: {sorted(missing)[0]}")
     for name, value in args.items():
+        if name in spec.destinations and isinstance(value, tuple):
+            if all(isinstance(v, str) for v in value):
+                continue
         if not isinstance(value, str):
             return _deny("args", f"argument {name} must be text")
 
@@ -137,7 +151,48 @@ def _authorize(contract, tools, request):
                     f"write payload {size} bytes exceeds limit {contract.max_write_bytes}",
                 )
 
+    # Checked last, so a person is only asked about otherwise valid requests.
+    unknown_to = unknown_recipients(contract, spec, request)
+    if unknown_to:
+        return _deny("recipient", f"recipient not approved: {', '.join(map(repr, unknown_to))}")
+
     return Decision(True, "allowed", "allow")
+
+
+def destination_values(spec, request):
+    """Every recipient named in the request."""
+    values = []
+    for name in sorted(spec.destinations):
+        value = request.args.get(name)
+        if value is not None:
+            values.extend(value if isinstance(value, tuple) else (value,))
+    return values
+
+
+def _fold(address):
+    """Ignore case for plain ASCII email addresses only.
+
+    Account ids can be case sensitive, and Unicode case folding makes
+    different domains look equal (casefold turns "strasse" and its sharp-s
+    spelling into the same text).
+    """
+    return address.lower() if address.isascii() and "@" in address else address
+
+
+# Deliberately narrow: no %, !, spaces or control characters that could reroute mail.
+_ADDRESS = re.compile(r"([A-Za-z0-9._+'-]+)@([A-Za-z0-9.-]+)")
+
+
+def unknown_recipients(contract, spec, request):
+    """Recipients the contract does not list, exactly or by domain."""
+    domains = {r.lower() for r in contract.recipients if r.startswith("@") and "." in r}
+    exact = {_fold(r) for r in contract.recipients if r.lower() not in domains}
+    unknown = []
+    for value in destination_values(spec, request):
+        match = _ADDRESS.fullmatch(value)
+        if _fold(value) not in exact and not (match and "@" + match[2].lower() in domains):
+            unknown.append(value)
+    return unknown
 
 
 def _in_scope(scope, value, contract):

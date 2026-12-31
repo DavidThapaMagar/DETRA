@@ -12,12 +12,13 @@ The agent never touches the tool directly. The enforcer is the only gate.
 """
 
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 from .kernel import (
     Decision, Request, ToolSpec, TaskContract,
     authorize as _pure_authorize, _deny, tool_table,
+    destination_values, unknown_recipients,
 )
 from .paths import resolve_path
 from .budget import BudgetEnforcer
@@ -57,7 +58,7 @@ class ToolEnforcer:
             print(result.decision.reason)  # why it was denied
     """
 
-    def __init__(self, contract, tools, implementations=None):
+    def __init__(self, contract, tools, implementations=None, approve=None):
         """
         Args:
             contract: TaskContract defining what this task may do.
@@ -65,7 +66,12 @@ class ToolEnforcer:
             implementations: dict of {tool_name: callable}. The callable
                 receives **args from the request. If None, authorization-only
                 mode (no execution, just check + record).
+            approve: optional callable(request, unknown_recipients) -> bool,
+                asked when a request is valid except for who receives it.
+                Only True allows it, and only for that one request. It must
+                ask a person, never the agent.
         """
+        self.approve = approve
         self.contract = contract
         self.tools = tools
         self.implementations = implementations or {}
@@ -93,6 +99,9 @@ class ToolEnforcer:
 
         # Step 1: revocation and budget checks (M4)
         decision = self._budget.check(request)
+        contract = self.contract
+        if decision.rule == "recipient":
+            contract, decision = self._ask(request, decision)
         if not decision.allowed:
             self._blocked(request, decision)
             return ExecutionResult(decision)
@@ -115,7 +124,7 @@ class ToolEnforcer:
                     new_args[spec.resource] = resolved
                     resolved_request = Request(request.tool, new_args, request.step)
 
-                    decision = _pure_authorize(self.contract, self.tools, resolved_request)
+                    decision = _pure_authorize(contract, self.tools, resolved_request)
                     if not decision.allowed:
                         decision = Decision(
                             False,
@@ -137,6 +146,20 @@ class ToolEnforcer:
 
         # Step 4 & 5: execute and record
         return self._execute_and_record(request, resolved_request)
+
+    def _ask(self, request, denial):
+        """Put unknown recipients to a person. Returns (contract, decision)."""
+        if self.approve is None:
+            return self.contract, denial
+        unknown = unknown_recipients(self.contract, self.tools[request.tool], request)
+        try:
+            if self.approve(request, tuple(unknown)) is not True:
+                return self.contract, denial
+        except Exception:
+            return self.contract, denial
+        once = replace(self.contract, recipients=self.contract.recipients | frozenset(unknown))
+        # Check again: limits or revocations may have changed while waiting.
+        return once, self._budget.check(request, once)
 
     def _blocked(self, request, decision):
         """Keep a denial in memory and in the on-disk event log."""
@@ -178,7 +201,8 @@ class ToolEnforcer:
 
         # Execute the tool
         try:
-            result = tool_fn(**dict(resolved_request.args))
+            result = tool_fn(**{k: list(v) if isinstance(v, tuple) else v
+                                for k, v in resolved_request.args.items()})
             decision = Decision(True, "allowed", "allow")
             self._budget.record(original_request)
             self._log.append((original_request, decision, result))

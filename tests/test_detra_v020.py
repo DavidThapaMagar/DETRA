@@ -280,4 +280,5 @@ class TestCLI:
         main()
         sys.argv = old
         out = capsys.readouterr().out
-        assert "0.2" in out
+        from detra import __version__
+        assert __version__ in out
