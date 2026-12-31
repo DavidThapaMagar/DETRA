@@ -16,7 +16,13 @@ from .shield import shielded
 def _apply_shield(read=(), write=(), exclude_read=(), exclude_write=()):
     """Merge shielded paths into exclusions automatically."""
     shield_list = shielded()
-    extra_exclude = tuple(shield_list)
+    # For directories, add trailing slash so kernel's _in_scope catches children
+    extra = []
+    for p in shield_list:
+        extra.append(p)
+        if os.path.isdir(p) and not p.endswith("/"):
+            extra.append(p + "/")
+    extra_exclude = tuple(extra)
     return (
         tuple(exclude_read) + extra_exclude,
         tuple(exclude_write) + extra_exclude,

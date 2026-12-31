@@ -152,7 +152,9 @@ def _in_scope(scope, value, contract):
             return True, ""
         return False, f"host not granted: {host}"
 
-    # Only canonical absolute paths. The checked string is then the used string.
+    # Only canonical absolute paths. Reject URL-encoded sequences.
+    if "%" in value:
+        return False, f"path contains encoded characters: {value}"
     if not value.startswith("/") or posixpath.normpath(value) != value:
         return False, f"path not canonical: {value}"
 

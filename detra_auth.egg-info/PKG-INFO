@@ -1,6 +1,6 @@
 Metadata-Version: 2.4
 Name: detra-auth
-Version: 0.2.0
+Version: 0.2.1
 Summary: Deterministic Runtime Authorization for AI agents. A pure-function kernel that decides what an agent can do — no AI in the loop.
 Author-email: David Thapa <david.thapa.2005@gmail.com>
 License: MIT
@@ -32,6 +32,22 @@ A firewall for AI agents. One pure function decides what an agent can do — no 
 
 ```bash
 pip install detra-auth
+```
+
+## Quick Start
+
+```bash
+# Scan your project for sensitive files
+detra scan ~/my-project
+
+# Shield the ones that matter
+detra shield .env ~/.ssh/id_rsa secrets/
+
+# Simulate an attack to prove it works
+detra test ~/my-project
+
+# See what's protected
+detra shielded
 ```
 
 ## The Problem
@@ -85,6 +101,25 @@ result = enforcer.execute(Request("read_file", {"path": "/work/projects/myapp/.e
 # -> DENIED: excluded from read
 ```
 
+## Features
+
+- **Pure Kernel** — `authorize()` is a pure function. No globals, no I/O, no model output. Same inputs = same decision.
+- **Scope Enforcement** — Read/write access by exact path or directory. Everything not granted is denied.
+- **Path Exclusions** — Grant `/work/` but block `/work/.env`. The agent reads everything except your secrets.
+- **Symlink Protection** — Paths resolved through the real filesystem. Symlinks pointing outside scope are caught.
+- **Write Size Limits** — Cap single writes or cumulative total. Counted in bytes, not characters.
+- **Call Budgets** — Limit total calls or per-tool. Budget exhausted = denied.
+- **Network Scope** — Hosts granted explicitly. Nothing else.
+- **Runtime Revocation** — Kill any tool or path instantly. Immediate effect.
+- **Risk Levels** — Tools carry LOW/MEDIUM/HIGH risk. Contract sets the ceiling.
+- **Grant Expiry** — After N calls, the contract is dead.
+- **Audit Trail** — Every call logged with full history and live stats.
+- **Shield** — Persistent file protection. `detra shield .env` — always blocked, regardless of contract.
+- **Scanner** — Auto-detect sensitive files. Finds `.env`, `.pem`, `.ssh/`, credentials, tokens.
+- **Contract Templates** — Pre-built: `contracts.read_only()`, `contracts.sandbox()`, `contracts.web_only()`.
+- **CLI** — Terminal commands: `detra shield`, `detra scan`, `detra test`, `detra shielded`.
+- **Attack Simulation** — `detra test .` simulates an AI agent attacking your shielded files.
+
 ## What It Blocks
 
 - **Scope violations** — reading/writing files outside granted paths
@@ -96,39 +131,13 @@ result = enforcer.execute(Request("read_file", {"path": "/work/projects/myapp/.e
 - **Privilege escalation** — agent can't modify its own contract
 - **Path exclusions** — grant a directory, deny specific sensitive files
 
-## Architecture
-
-```
-Agent Request
-     |
-     v
-[Revocation Check] -- tool/path killed at runtime?
-     |
-     v
-[Budget Check] ------- calls/bytes exhausted?
-     |
-     v
-[Symlink Resolution] - does this path go somewhere else?
-     |
-     v
-[Pure Kernel] -------- scope, risk, size, exclusions, expiry
-     |
-     v
-[Execute Tool] ------- run the actual function
-     |
-     v
-[Record & Log] ------- update budget, audit trail
-```
-
-The kernel is a **pure function**: no globals, no I/O, no model output as input. Same inputs always produce the same decision. No prompt can reach it.
-
-## 116 Tests
+## 146 Tests
 
 Every branch, every attack vector, every edge case.
 
 ```bash
-git clone https://github.com/DavidThapaMagar/LLM-403.git
-cd LLM-403
+git clone https://github.com/DavidThapaMagar/DETRA.git
+cd DETRA
 python -m pytest tests/test_detra_*.py -v
 ```
 
