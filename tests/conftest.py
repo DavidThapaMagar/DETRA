@@ -38,3 +38,9 @@ def ctx():
         return TaskContext(agent_id=991002, title="t", work_type=work_type, description="t")
 
     return make
+
+
+@pytest.fixture(autouse=True)
+def _no_real_event_log(monkeypatch):
+    """Tests must never write to the user's real DETRA log."""
+    monkeypatch.setenv("DETRA_LOG", "off")

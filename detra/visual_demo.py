@@ -4,6 +4,7 @@ Runs real tools against real files, generates a plain monospace report.
 """
 
 import os
+os.environ.setdefault("DETRA_LOG", "off")
 import sys
 import html
 from datetime import datetime

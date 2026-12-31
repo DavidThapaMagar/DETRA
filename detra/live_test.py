@@ -7,6 +7,7 @@ DETRA blocking unauthorized access.
 """
 
 import os
+os.environ.setdefault("DETRA_LOG", "off")
 import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 

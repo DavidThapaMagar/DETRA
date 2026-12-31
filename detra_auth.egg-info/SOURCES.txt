@@ -7,10 +7,12 @@ detra/budget.py
 detra/cli.py
 detra/contracts.py
 detra/enforcer.py
+detra/events.py
 detra/gif_demo.py
 detra/kernel.py
 detra/live_test.py
 detra/paths.py
+detra/report.py
 detra/scanner.py
 detra/shield.py
 detra/visual_demo.py
@@ -25,6 +27,7 @@ tests/test_detra_m2_symlinks.py
 tests/test_detra_m3_size_limits.py
 tests/test_detra_m4_budgets.py
 tests/test_detra_m5_enforcer.py
+tests/test_detra_report.py
 tests/test_detra_v020.py
 tests/test_known_gaps.py
 tests/test_lab_v2_replays.py

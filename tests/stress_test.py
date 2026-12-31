@@ -8,6 +8,7 @@ credential theft, privilege escalation, and more.
 """
 
 import os
+os.environ.setdefault("DETRA_LOG", "off")
 import sys
 import time
 import tempfile

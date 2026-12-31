@@ -220,6 +220,28 @@ def cmd_test(args):
     return 0 if allowed == 0 else 1
 
 
+def cmd_report(args):
+    import argparse
+    from datetime import datetime
+    from .report import write_report
+
+    def day(text):
+        return datetime.strptime(text, "%Y-%m-%d").strftime("%Y-%m-%d")
+
+    parser = argparse.ArgumentParser(prog="detra report")
+    parser.add_argument("-o", "--output",
+                        default=f"detra-report-{datetime.now():%Y%m%d-%H%M%S}.pdf")
+    parser.add_argument("--since", type=day, help="only events from YYYY-MM-DD")
+    opts = parser.parse_args(args)
+    try:
+        count = write_report(opts.output, opts.since)
+    except OSError as e:
+        print(f"{R}Could not write report: {e}{X}")
+        return 1
+    print(f"  {G}{count} blocked request(s){X}  ->  {os.path.abspath(opts.output)}")
+    return 0
+
+
 def main():
     args = sys.argv[1:]
 
@@ -233,6 +255,7 @@ def main():
     detra shielded               List all shielded files
     detra scan [directory]       Scan for sensitive files
     detra test [directory]       Simulate attacks against shield
+    detra report [--since DATE]  PDF of what was blocked
     detra version                Show version
 """)
         return 0
@@ -250,6 +273,8 @@ def main():
         return cmd_scan(rest)
     elif cmd == "test":
         return cmd_test(rest)
+    elif cmd == "report":
+        return cmd_report(rest)
     elif cmd == "version":
         from . import __version__
         print(f"  detra-auth {__version__}")

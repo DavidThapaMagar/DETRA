@@ -11,6 +11,7 @@ One call: enforcer.execute(request) -> ExecutionResult.
 The agent never touches the tool directly. The enforcer is the only gate.
 """
 
+import os
 from dataclasses import dataclass
 from typing import Any
 
@@ -20,6 +21,8 @@ from .kernel import (
 )
 from .paths import resolve_path
 from .budget import BudgetEnforcer
+from .events import record_block
+from .shield import SHIELD_DIR, is_shielded
 
 
 @dataclass(frozen=True)
@@ -85,13 +88,13 @@ class ToolEnforcer:
         """
         if not isinstance(request, Request):
             decision = _deny("request", "malformed request")
-            self._log.append((request, decision, None))
+            self._blocked(request, decision)
             return ExecutionResult(decision)
 
         # Step 1: revocation and budget checks (M4)
         decision = self._budget.check(request)
         if not decision.allowed:
-            self._log.append((request, decision, None))
+            self._blocked(request, decision)
             return ExecutionResult(decision)
 
         # Step 2: symlink resolution (M2) for path-based tools
@@ -103,7 +106,7 @@ class ToolEnforcer:
                 resolved, error = resolve_path(raw_path)
                 if error is not None:
                     decision = _deny("symlink", error)
-                    self._log.append((request, decision, None))
+                    self._blocked(request, decision)
                     return ExecutionResult(decision)
 
                 if resolved != raw_path:
@@ -119,7 +122,7 @@ class ToolEnforcer:
                             f"symlink target denied: {raw_path} -> {resolved} ({decision.reason})",
                             "symlink",
                         )
-                        self._log.append((request, decision, None))
+                        self._blocked(request, decision)
                         return ExecutionResult(decision)
 
                     # Budget already checked, symlink resolved and approved.
@@ -135,8 +138,32 @@ class ToolEnforcer:
         # Step 4 & 5: execute and record
         return self._execute_and_record(request, resolved_request)
 
+    def _blocked(self, request, decision):
+        """Keep a denial in memory and in the on-disk event log."""
+        self._log.append((request, decision, None))
+        spec = self.tools.get(getattr(request, "tool", None))
+        record_block(request, decision, spec, getattr(self.contract, "task_id", ""))
+
+    def _protected(self, request):
+        """Shielded paths are always denied, and DETRA's own folder is read-only."""
+        spec = self.tools.get(request.tool)
+        if spec is None or spec.scope not in ("read", "write"):
+            return None
+        path = request.args.get(spec.resource)
+        if is_shielded(path):
+            return _deny("shield", f"shielded: {path}")
+        own = os.path.realpath(SHIELD_DIR)
+        if spec.scope == "write" and (path == own or path.startswith(own + os.sep)):
+            return _deny("shield", f"DETRA's own files cannot be written: {path}")
+        return None
+
     def _execute_and_record(self, original_request, resolved_request):
         """Run the tool, record the call, return the result."""
+        denial = self._protected(resolved_request)
+        if denial is not None:
+            self._blocked(original_request, denial)
+            return ExecutionResult(denial)
+
         tool_fn = self.implementations.get(original_request.tool)
 
         if tool_fn is None:

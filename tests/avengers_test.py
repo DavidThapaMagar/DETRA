@@ -7,6 +7,7 @@ Tests if the kernel holds under parallel pressure.
 """
 
 import os
+os.environ.setdefault("DETRA_LOG", "off")
 import sys
 import time
 import tempfile
